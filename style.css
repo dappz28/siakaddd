@@ -1,0 +1,100 @@
+:root {
+  --primary: #1746a2;
+  --primary-dark: #0f2f73;
+  --accent: #00a6a6;
+  --gold: #d99a22;
+  --green: #1f9d55;
+  --red: #dc2626;
+  --ink: #162033;
+  --muted: #697386;
+  --line: #dce3ee;
+  --soft: #f4f7fb;
+  --surface: #ffffff;
+  --shadow: 0 14px 36px rgba(22, 32, 51, .12);
+  --radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: #eef3f8;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+  background:
+    linear-gradient(110deg, rgba(15, 47, 115, .92), rgba(0, 166, 166, .70)),
+    url("https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=80") center/cover;
+}
+
+.login-visual {
+  color: white;
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 620px;
+}
+
+.campus-badge {
+  width: max-content;
+  border: 1px solid rgba(255, 255, 255, .45);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.login-visual h1 {
+  max-width: 720px;
+  margin: 0 0 18px;
+  font-size: clamp(38px, 5vw, 68px);
+  line-height: 1.02;
+}
+
+.login-visual p {
+  max-width: 620px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, .88);
+}
+
+.login-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.login-stats div {
+  min-width: 110px;
+  padding: 14px 16px;

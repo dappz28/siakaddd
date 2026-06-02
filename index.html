@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIAKAD Terpadu - Full System</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --header-bg: #111827;
+      --sidebar-blue: #0ea5e9;
+      --primary: #0284c7;
+      --bg-light: #f3f4f6;
+      --surface: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { background-color: var(--bg-light); color: var(--text-main); font-size: 14px; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* ================= LOGIN ================= */
+    .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--header-bg), #0369a1); padding: 20px; }
+    .login-card { background: var(--surface); padding: 40px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: var(--shadow-lg); }
+    .login-header { text-align: center; margin-bottom: 32px; }
+    .login-header i { font-size: 40px; color: var(--green); margin-bottom: 12px; }
+    .login-header h1 { font-size: 24px; font-weight: 700; color: var(--text-main); }
+    .alert { background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; border: 1px solid #f87171; display: none; }
+
+    /* ================= FORM ELEMENTS ================= */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-main); }
+    .form-control { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fafafa; transition: 0.2s; }
+    .form-control:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px rgba(2,132,199,0.1); outline: none; }
+    select.form-control { cursor: pointer; }
+    
+    .btn { padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; justify-content: center; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-secondary { background: var(--bg-light); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #e5e7eb; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* ================= LAYOUT ================= */
+    .app-container { display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background-color: var(--header-bg); color: white; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 40; }
+    .logo-area { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; color: #4ade80; }
+    .logo-area span { color: white; font-size: 12px; font-weight: 400; line-height: 1.1; }
+    .user-top-info { display: flex; align-items: center; gap: 12px; text-align: right; }
+    .user-top-info div strong { display: block; font-size: 12px; text-transform: uppercase; }
+    .user-top-info div span { font-size: 11px; color: #9ca3af; text-transform: capitalize; }
+    .top-avatar { width: 36px; height: 36px; background: #4b5563; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+    .main-wrapper { display: flex; flex: 1; overflow: hidden; }
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+    .sidebar-user { background: var(--sidebar-blue); color: white; padding: 16px; margin: 16px; border-radius: 8px; }
+    .sidebar-user h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .sidebar-user p { font-size: 12px; opacity: 0.9; text-transform: capitalize; }
+    
+    .sidebar-nav { padding: 0 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-muted); border-radius: 6px; font-weight: 500; cursor: pointer; transition: 0.2s; }
+    .nav-link i { width: 20px; text-align: center; }
+    .nav-link:hover { background: var(--bg-light); color: var(--primary); }
+    .nav-link.active { background: #f0f9ff; color: var(--primary); font-weight: 600; }
+
+    .main-content { flex: 1; padding: 24px 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; position: relative; }
+
+    /* ================= COMPONENTS ================= */
+    .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+    .card-header { padding: 16px 24px; border-bottom: 1px solid var(--border); background: #fafbfc; display: flex; justify-content: space-between; align-items: center; }
+    .card-header h2 { font-size: 15px; font-weight: 600; margin: 0; }
+    .card-body { padding: 24px; }
+    
+    .table-responsive { overflow-x: auto; }
+    .modern-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    .modern-table th, .modern-table td { padding: 12px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .modern-table th { color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 11px; background: #f9fafb; }
+    .modern-table tbody tr:hover { background: #f8fafc; }
+    
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-green { background: #d1fae5; color: #047857; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-yellow { background: #fef3c7; color: #b45309; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; box-shadow: var(--shadow-sm); }
+    .stat-box h3 { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-bottom: 8px; }
+    .stat-box .value { font-size: 28px; font-weight: 700; color: var(--text-main); }
+    .stat-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+    /* ================= MODAL SYSTEM ================= */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(17, 24, 39, 0.5); backdrop-filter: blur(2px); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.2s; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { background: var(--surface); width: 100%; max-width: 500px; border-radius: 12px; box-shadow: var(--shadow-lg); transform: translateY(-20px); transition: 0.3s; max-height: 90vh; display: flex; flex-direction: column; }
+    .modal-overlay.active .modal-content { transform: translateY(0); }
+    .modal-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { font-size: 16px; font-weight: 600; margin: 0; }
+    .modal-close { font-size: 20px; color: var(--text-muted); cursor: pointer; background: none; border: none; }
+    .modal-body { padding: 24px; overflow-y: auto; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; background: #fafbfc; border-radius: 0 0 12px 12px; }
+
+    /* Loader & Toast */
+    .loader { border: 3px solid #f3f3f3; border-top: 3px solid var(--primary); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; margin: 0 auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    #toast { position: fixed; bottom: 24px; right: 24px; background: var(--text-main); color: white; padding: 12px 24px; border-radius: 8px; font-size: 13px; transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 200; box-shadow: var(--shadow-md); }
+    #toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div id="toast">Notifikasi</div>
+
+  <div class="modal-overlay" id="appModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Form</h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="dynamicForm" onsubmit="handleFormSubmit(event)">
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmitBtn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <section id="loginPage" class="login-page">
+    <div class="login-card">
+      <div class="login-header">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <h1>SIAKAD Terpadu</h1>
+        <p>Login Sistem Informasi Akademik</p>
+      </div>
+      <div id="loginAlert" class="alert"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>ID Pengguna (Username/NIM/NIDN)</label>
+          <input id="username" class="form-control" type="text" placeholder="Masukkan ID pengguna" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="password" class="form-control" type="password" placeholder="Masukkan password" required>
+        </div>
+        <button class="btn btn-primary" type="submit" id="btnLogin" style="width: 100%; margin-top: 10px;">
+          Masuk <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-container hidden">
+    <header class="topbar">
+      <div class="logo-area">
+        <i class="fa-solid fa-graduation-cap" style="font-size: 24px;"></i>
+        <span>SISTEM INFORMASI<br>AKADEMIK TERPADU</span>
+      </div>
+      <div class="user-top-info">
+        <div>
+          <strong id="topName">Nama User</strong>
+          <span id="topRole">Role</span>
+        </div>
+        <div id="topAvatar" class="top-avatar">U</div>
+      </div>
+    </header>
+
+    <div class="main-wrapper">
+      <aside class="sidebar">
+        <div class="sidebar-user">
+          <h3 id="sideName">Nama</h3>
+          <p id="sideRole">Role</p>
+        </div>
+        <nav id="sidebarNav" class="sidebar-nav"></nav>
+        <div style="padding: 16px; border-top: 1px solid var(--border);">
+          <a onclick="doLogout()" class="nav-link" style="color: var(--red);">
+            <i class="fa-solid fa-power-off"></i> Keluar
+          </a>
+        </div>
+      </aside>
+      <main class="main-content" id="pageContent"></main>
+    </div>
+  </div>
+
+  <script>
+    // ================= CORE SYSTEM =================
+    const API_URL = 'api.php?action=';
+    let currentUser = null;
+    let chartInstances = [];
+    let currentModalAction = '';
+    let currentModalMethod = 'POST';
+
+    async function fetchAPI(action, options = {}) {
+      options.credentials = 'same-origin';
+      if (options.body && !(options.body instanceof FormData)) {
+        options.headers = { ...options.headers, 'Content-Type': 'application/json' };
+        options.body = JSON.stringify(options.body);
+      }
+      try {
+        const response = await fetch(API_URL + action, options);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Terjadi kesalahan server');
+        return data;
+      } catch (error) {
+        showToast(error.message);
+        throw error;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function showLoader(containerId = 'pageContent') {
+      document.getElementById(containerId).innerHTML = '<div style="display:flex; justify-content:center; padding: 100px;"><div class="loader" style="width:40px;height:40px;"></div></div>';
+    }
+
+    // ================= MODAL SYSTEM =================
+    function openModal(title, action, method, fieldsHTML) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalBody').innerHTML = fieldsHTML;
+      currentModalAction = action;
+      currentModalMethod = method;
+      document.getElementById('appModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('appModal').classList.remove('active');
+      document.getElementById('dynamicForm').reset();
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const btn = document.getElementById('modalSubmitBtn');
+      const originalText = btn.innerText;
+      btn.innerHTML = '<div class="loader"></div>';
+      btn.disabled = true;
+
+      // Check if form contains file inputs
+      const hasFile = form.querySelector('input[type="file"]');
+      let bodyData;
+
+      if (hasFile) {
+        bodyData = new FormData(form);
+      } else {
+        bodyData = {};
+        new FormData(form).forEach((value, key) => bodyData[key] = value);
+        if (currentModalMethod === 'DELETE') bodyData._method = 'delete';
+      }
+
+      try {
+        const res = await fetchAPI(currentModalAction, {
+          method: 'POST', // Always POST to PHP, handle DELETE via payload if needed
+          body: bodyData
+        });
+        showToast(res.message || 'Berhasil disimpan');
+        closeModal();
+        reloadCurrentPage();
+      } catch (error) {
+        // Error already toasted by fetchAPI
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    async function confirmDelete(action, id) {
+      if(confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+        try {
+          const res = await fetchAPI(action, {
+            method: 'POST',
+            body: { _method: 'delete', id: id }
+          });
+          showToast(res.message);
+          reloadCurrentPage();
+        } catch (e) {}
+      }
+    }
+
+    // ================= AUTHENTICATION =================
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetchAPI('session');
+        if (res.user) initApp(res.user);
+      } catch (e) { /* Not logged in */ }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      const alertBox = document.getElementById('loginAlert');
+      btn.innerHTML = '<div class="loader"></div>';
+      alertBox.style.display = 'none';
+
+      try {
+        const res = await fetchAPI('login', {
+          method: 'POST',
+          body: { username: username.value, password: password.value }
+        });
+        initApp(res.user);
+      } catch (err) {
+        alertBox.innerText = err.message;
+        alertBox.style.display = 'block';
+      } finally {
+        btn.innerHTML = 'Masuk <i class="fa-solid fa-arrow-right-to-bracket"></i>';
+      }
+    });
+
+    async function doLogout() {
+      await fetchAPI('logout');
+      location.reload();
+    }
+
+    // ================= APP INITIALIZATION =================
+    function initApp(user) {
+      currentUser = user;
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      document.getElementById('topName').innerText = user.nama;
+      document.getElementById('topRole').innerText = user.role;
+      document.getElementById('topAvatar').innerText = user.nama.charAt(0).toUpperCase();
+      document.getElementById('sideName').innerText = user.nama;
+      document.getElementById('sideRole').innerText = user.role;
+
+      const nav = document.getElementById('sidebarNav');
+      let menus = [];
+
+      if (user.role === 'admin') {
+        menus = [
+          { id: 'dashboard', icon: 'fa-house', text: 'Dashboard' },
+          { id: 'users', icon: 'fa-users', text: 'Data Pengguna' },
+          { id: 'akademik', icon: 'fa-building-columns', text: 'Akademik (MK & Kelas)' },
+          { id: 'jadwal', icon: 'fa-calendar-days', text: 'Jadwal Kuliah' },
+          { id: 'pengumuman', icon: 'fa-bullhorn', text: 'Pengumuman' },
+          { id: 'nilai', icon: 'fa-file-lines', text: 'Rekap Nilai' }
+        ];
+      } else if (user.role === 'dosen') {
+        menus = [
+          { id: 'dashboard', icon: 'fa-house', text: 'Dashboard' },
+          { id: 'jadwal', icon: 'fa-chalkboard-user', text: 'Jadwal Mengajar' },
+          { id: 'materi', icon: 'fa-book-open', text: 'Materi & Tugas' },
+          { id: 'nilai', icon: 'fa-pen-to-square', text: 'Input Nilai' },
+          { id: 'pengumuman', icon: 'fa-bullhorn', text: 'Pengumuman' },
+          { id: 'profil', icon: 'fa-user', text: 'Profil' }
+        ];
+      } else {
+        menus = [
+          { id: 'dashboard', icon: 'fa-house', text: 'Dashboard' },
+          { id: 'jadwal', icon: 'fa-calendar-days', text: 'Jadwal & KRS' },
+          { id: 'materi', icon: 'fa-book', text: 'Materi & Tugas' },
+          { id: 'nilai', icon: 'fa-file-lines', text: 'KHS & Transkrip' },
+          { id: 'profil', icon: 'fa-user', text: 'Profil' }
+        ];
+      }
+
+      nav.innerHTML = menus.map(m => `<a class="nav-link" data-id="${m.id}" onclick="loadPage('${m.id}')"><i class="fa-solid ${m.icon}"></i> ${m.text}</a>`).join('');
+      loadPage('dashboard');
+    }
+
+    let currentPage = '';
+    function reloadCurrentPage() { loadPage(currentPage); }
+
+    async function loadPage(pageId) {
+      currentPage = pageId;
+      document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+      const activeEl = document.querySelector(`.nav-link[data-id="${pageId}"]`);
+      if(activeEl) activeEl.classList.add('active');
+
+      chartInstances.forEach(c => c.destroy());
+      chartInstances = [];
+      showLoader();
+
+      try {
+        switch(pageId) {
+          case 'dashboard': await renderDashboard(); break;
+          case 'users': await renderUsers(); break;
+          case 'akademik': await renderAkademik(); break;
+          case 'jadwal': await renderJadwal(); break;
+          case 'materi': await renderMateri(); break;
+          case 'nilai': await renderNilai(); break;
+          case 'pengumuman': await renderPengumuman(); break;
+          case 'profil': await renderProfil(); break;
+        }
+      } catch (err) {
+        document.getElementById('pageContent').innerHTML = `<div class="alert" style="display:block">Gagal memuat: ${err.message}</div>`;
+      }
+    }
+
+    // ================= RENDER BUILDERS =================
+    
+    // 1. DASHBOARD
+    async function renderDashboard() {
+      const res = await fetchAPI('dashboard');
+      const sum = res.summary || [];
+      const pengumuman = res.pengumuman || [];
+      const jadwal = res.jadwal || [];
+
+      let sumHtml = sum.map(s => `<div class="stat-box"><div><h3>${s.label}</h3><div class="value">${s.value}</div></div><div class="stat-icon" style="background:#e0f2fe; color:var(--primary);"><i class="fa-solid fa-chart-pie"></i></div></div>`).join('');
+      let pengHtml = pengumuman.length ? pengumuman.map(p => `<div style="padding:12px; border-bottom:1px solid var(--border);"><strong>${p.judul}</strong><br><small class="text-muted">${p.isi}</small></div>`).join('') : '<div style="padding:12px">Tidak ada pengumuman</div>';
+      let jdwlHtml = jadwal.length ? jadwal.map(j => `<tr><td>${j.hari}, ${j.jam_mulai}</td><td>${j.mata_kuliah} - ${j.kelas}</td><td>${j.ruang}</td></tr>`).join('') : '<tr><td colspan="3">Tidak ada jadwal</td></tr>';
+
+      let header = currentUser.role === 'mahasiswa' ? `
+        <div style="display:grid; grid-template-columns: 260px 1fr; gap: 24px; margin-bottom: 24px;">
+          <div class="card" style="text-align:center; padding:32px 24px;">
+            <div style="width:80px;height:80px;background:#e5e7eb;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#9ca3af;"><i class="fa-solid fa-user"></i></div>
+            <h3 style="font-size:16px;">${currentUser.nama}</h3>
+            <p style="color:var(--text-muted); font-size:12px;">Mahasiswa Aktif</p>
+          </div>
+          <div>
+            <h1 style="font-size:20px; margin-bottom:16px;">Selamat Datang, ${currentUser.nama.split(' ')[0]}</h1>
+            <div class="grid-cards">${sumHtml}</div>
+          </div>
+        </div>
+      ` : `
+        <h1 style="font-size:20px; margin-bottom:16px;">Dashboard ${currentUser.role}</h1>
+        <div class="grid-cards" style="margin-bottom:24px;">${sumHtml}</div>
+      `;
+
+      document.getElementById('pageContent').innerHTML = `
+        ${header}
+        <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+          <div class="card">
+            <div class="card-header"><h2>Jadwal Terdekat</h2></div>
+            <div class="card-body" style="padding:0"><table class="modern-table"><thead><tr><th>Waktu</th><th>Mata Kuliah / Kelas</th><th>Ruang</th></tr></thead><tbody>${jdwlHtml}</tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Pengumuman</h2></div>
+            <div class="card-body" style="padding:0">${pengHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. DATA PENGGUNA (Admin)
+    async function renderUsers() {
+      const [resMhs, resDosen] = await Promise.all([fetchAPI('mahasiswa'), fetchAPI('dosen')]);
+      
+      let mhsHtml = resMhs.mahasiswa.map(m => `<tr><td>${m.nim}</td><td>${m.nama}</td><td>${m.prodi}</td><td><button class="btn btn-sm btn-danger" onclick="confirmDelete('mahasiswa', ${m.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+      let dsnHtml = resDosen.dosen.map(d => `<tr><td>${d.nidn}</td><td>${d.nama}</td><td>${d.prodi}</td><td><button class="btn btn-sm btn-danger" onclick="confirmDelete('dosen', ${d.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header"><h2>Data Dosen</h2> <button class="btn btn-sm btn-primary" onclick="openModalDosen()"><i class="fa-solid fa-plus"></i> Tambah Dosen</button></div>
+          <div class="table-responsive"><table class="modern-table"><thead><tr><th>NIDN</th><th>Nama</th><th>Prodi</th><th>Aksi</th></tr></thead><tbody>${dsnHtml}</tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Data Mahasiswa</h2> <button class="btn btn-sm btn-primary" onclick="openModalMahasiswa()"><i class="fa-solid fa-plus"></i> Tambah Mahasiswa</button></div>
+          <div class="table-responsive"><table class="modern-table"><thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Aksi</th></tr></thead><tbody>${mhsHtml}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    function openModalDosen() {
+      const html = `
+        <div class="form-group"><label>NIDN</label><input type="text" name="nidn" class="form-control" required></div>
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" name="nama" class="form-control" required></div>
+        <div class="form-group"><label>Prodi</label><input type="text" name="prodi" class="form-control" required></div>
+        <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" required></div>
+      `;
+      openModal('Tambah Dosen Baru', 'dosen', 'POST', html);
+    }
+
+    function openModalMahasiswa() {
+      const html = `
+        <div class="form-group"><label>NIM</label><input type="text" name="nim" class="form-control" required></div>
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" name="nama" class="form-control" required></div>
+        <div class="form-group"><label>Program Studi</label><input type="text" name="prodi" class="form-control" required></div>
+        <div class="form-group"><label>Tahun Angkatan</label><input type="number" name="angkatan" class="form-control" value="2024" required></div>
+      `;
+      openModal('Tambah Mahasiswa Baru', 'mahasiswa', 'POST', html);
+    }
+
+    // 3. AKADEMIK (MK & KELAS - Admin)
+    async function renderAkademik() {
+      const [resMK, resKelas] = await Promise.all([fetchAPI('kuliah'), fetchAPI('kelas')]);
+      
+      let mkHtml = resMK.kuliah.map(k => `<tr><td>${k.kode}</td><td>${k.nama}</td><td>${k.sks}</td><td>${k.semester}</td><td><button class="btn btn-sm btn-danger" onclick="confirmDelete('kuliah', ${k.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+      let klHtml = resKelas.kelas.map(k => `<tr><td>${k.nama}</td><td>${k.kode} - ${k.mata_kuliah}</td><td>${k.dosen}</td><td>${k.tahun_akademik}</td><td><button class="btn btn-sm btn-danger" onclick="confirmDelete('kelas', ${k.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+
+      // Store globally for modal use
+      window.mkOptions = resKelas.mata_kuliah.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+      window.dsnOptions = resKelas.dosen.map(d => `<option value="${d.id}">${d.nama}</option>`).join('');
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header"><h2>Mata Kuliah</h2> <button class="btn btn-sm btn-primary" onclick="openModalMK()"><i class="fa-solid fa-plus"></i> Tambah MK</button></div>
+          <div class="table-responsive"><table class="modern-table"><thead><tr><th>Kode</th><th>Nama MK</th><th>SKS</th><th>Smt</th><th>Aksi</th></tr></thead><tbody>${mkHtml}</tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Daftar Kelas</h2> <button class="btn btn-sm btn-primary" onclick="openModalKelas()"><i class="fa-solid fa-plus"></i> Buat Kelas</button></div>
+          <div class="table-responsive"><table class="modern-table"><thead><tr><th>Nama Kelas</th><th>Mata Kuliah</th><th>Dosen</th><th>T.A</th><th>Aksi</th></tr></thead><tbody>${klHtml}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    function openModalMK() {
+      const html = `
+        <div class="form-group"><label>Kode MK</label><input type="text" name="kode" class="form-control" required></div>
+        <div class="form-group"><label>Nama Mata Kuliah</label><input type="text" name="nama" class="form-control" required></div>
+        <div class="form-group"><label>SKS</label><input type="number" name="sks" class="form-control" value="3" required></div>
+        <div class="form-group"><label>Semester</label><input type="number" name="semester" class="form-control" value="1" required></div>
+        <div class="form-group"><label>Prodi</label><input type="text" name="prodi" class="form-control" required></div>
+      `;
+      openModal('Tambah Mata Kuliah', 'kuliah', 'POST', html);
+    }
+
+    function openModalKelas() {
+      const html = `
+        <div class="form-group"><label>Nama Kelas (Contoh: TI-4A)</label><input type="text" name="nama" class="form-control" required></div>
+        <div class="form-group"><label>Mata Kuliah</label><select name="mata_kuliah_id" class="form-control" required><option value="">Pilih MK</option>${window.mkOptions}</select></div>
+        <div class="form-group"><label>Dosen Pengampu</label><select name="dosen_id" class="form-control" required><option value="">Pilih Dosen</option>${window.dsnOptions}</select></div>
+        <div class="form-group"><label>Tahun Akademik</label><input type="text" name="tahun_akademik" class="form-control" value="2025/2026" required></div>
+        <div class="form-group"><label>Semester</label><select name="semester" class="form-control"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
+      `;
+      openModal('Buat Kelas Baru', 'kelas', 'POST', html);
+    }
+
+    // 4. JADWAL
+    async function renderJadwal() {
+      const res = await fetchAPI('jadwal');
+      let jdwlHtml = res.jadwal.length ? res.jadwal.map(j => `
+        <tr>
+          <td><strong style="color:var(--primary)">${j.hari}</strong><br><small>${j.jam_mulai} - ${j.jam_selesai}</small></td>
+          <td><b>${j.mata_kuliah}</b><br><small>${j.kode} / Kelas: ${j.kelas}</small></td>
+          <td><span class="badge badge-blue">${j.ruang}</span><br><small>${j.metode}</small></td>
+          <td>${j.dosen}</td>
+          ${currentUser.role === 'admin' ? `<td><button class="btn btn-sm btn-danger" onclick="confirmDelete('jadwal', ${j.id})"><i class="fa-solid fa-trash"></i></button></td>` : ''}
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="text-align:center">Data kosong</td></tr>';
+
+      let btnAdd = '';
+      if(currentUser.role === 'admin') {
+        window.klsOptions = res.kelas.map(k => `<option value="${k.id}">${k.label}</option>`).join('');
+        btnAdd = `<button class="btn btn-sm btn-primary" onclick="openModalJadwal()"><i class="fa-solid fa-plus"></i> Tambah Jadwal</button>`;
+      }
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <div class="card-header"><h2>Jadwal Perkuliahan</h2> ${btnAdd}</div>
+          <div class="table-responsive">
+            <table class="modern-table">
+              <thead><tr><th>Waktu</th><th>Mata Kuliah / Kelas</th><th>Ruang</th><th>Dosen</th>${currentUser.role === 'admin' ? '<th>Aksi</th>' : ''}</tr></thead>
+              <tbody>${jdwlHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openModalJadwal() {
+      const html = `
+        <div class="form-group"><label>Pilih Kelas</label><select name="kelas_id" class="form-control" required><option value="">Pilih Kelas</option>${window.klsOptions}</select></div>
+        <div class="form-group"><label>Hari</label><select name="hari" class="form-control"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select></div>
+        <div style="display:flex; gap:12px;">
+          <div class="form-group" style="flex:1"><label>Jam Mulai</label><input type="time" name="jam_mulai" class="form-control" required></div>
+          <div class="form-group" style="flex:1"><label>Jam Selesai</label><input type="time" name="jam_selesai" class="form-control" required></div>
+        </div>
+        <div class="form-group"><label>Ruangan</label><input type="text" name="ruang" class="form-control" required></div>
+      `;
+      openModal('Tambah Jadwal Kuliah', 'jadwal', 'POST', html);
+    }
+
+    // 5. MATERI & TUGAS
+    async function renderMateri() {
+      const apiMateri = await fetchAPI('materi');
+      const apiTugas = await fetchAPI(currentUser.role === 'mahasiswa' ? 'upload_tugas' : 'tugas');
+
+      // Setup global class options for forms
+      if (currentUser.role === 'dosen') {
+        window.myClasses = apiMateri.kelas.map(k => `<option value="${k.id}">${k.label}</option>`).join('');
+      }
+
+      let mHtml = apiMateri.materi.length ? apiMateri.materi.map(m => `
+        <tr>
+          <td><b>${m.mata_kuliah}</b><br><small>${m.kelas}</small></td>
+          <td><b>${m.judul}</b><br><small>${m.file_name}</small></td>
+          <td><a href="${m.file_path}" target="_blank" class="badge badge-blue"><i class="fa-solid fa-download"></i> Unduh</a></td>
+          ${['admin','dosen'].includes(currentUser.role) ? `<td><button class="btn btn-sm btn-danger" onclick="confirmDelete('materi', ${m.id})"><i class="fa-solid fa-trash"></i></button></td>` : ''}
+        </tr>
+      `).join('') : '<tr><td colspan="4" style="text-align:center">Belum ada materi</td></tr>';
+
+      let tHtml = apiTugas.tugas.length ? apiTugas.tugas.map(t => {
+        let action = '';
+        let status = '';
+        if (currentUser.role === 'mahasiswa') {
+          status = t.pengumpulan_id ? `<span class="badge badge-green">Terkumpul</span>` : `<span class="badge badge-red">Belum Kumpul</span>`;
+          action = `<button class="btn btn-sm btn-primary" onclick="openModalKumpulTugas(${t.id}, '${t.judul}')"><i class="fa-solid fa-upload"></i> Upload Jawaban</button>`;
+        } else {
+          status = `<span class="badge badge-yellow">Lihat Pengumpulan</span>`;
+          action = `<button class="btn btn-sm btn-danger" onclick="confirmDelete('tugas', ${t.id})"><i class="fa-solid fa-trash"></i></button>`;
+        }
+        return `<tr><td><b>${t.mata_kuliah}</b><br><small>${t.judul}</small></td><td>${t.deadline}</td><td>${status}</td><td>${action}</td></tr>`;
+      }).join('') : '<tr><td colspan="4" style="text-align:center">Belum ada tugas</td></tr>';
+
+      let btnAddM = currentUser.role === 'dosen' ? `<button class="btn btn-sm btn-primary" onclick="openModalMateri()"><i class="fa-solid fa-plus"></i> Upload Materi</button>` : '';
+      let btnAddT = currentUser.role === 'dosen' ? `<button class="btn btn-sm btn-primary" onclick="openModalTugas()"><i class="fa-solid fa-plus"></i> Buat Tugas</button>` : '';
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header"><h2>Materi Pembelajaran</h2> ${btnAddM}</div>
+          <div class="table-responsive"><table class="modern-table"><thead><tr><th>Mata Kuliah / Kelas</th><th>Judul Materi</th><th>File</th>${['admin','dosen'].includes(currentUser.role) ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${mHtml}</tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Tugas Kuliah</h2> ${btnAddT}</div>
+          <div class="table-responsive"><table class="modern-table"><thead><tr><th>Mata Kuliah & Tugas</th><th>Deadline</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${tHtml}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    function openModalMateri() {
+      const html = `
+        <div class="form-group"><label>Pilih Kelas</label><select name="kelas_id" class="form-control" required><option value="">Pilih Kelas</option>${window.myClasses}</select></div>
+        <div class="form-group"><label>Judul Materi</label><input type="text" name="judul" class="form-control" required></div>
+        <div class="form-group"><label>File Materi (PDF/DOC/PPT)</label><input type="file" name="materi_file" class="form-control" accept=".pdf,.doc,.docx,.ppt,.pptx" required></div>
+      `;
+      openModal('Upload Materi Kuliah', 'materi', 'POST', html);
+    }
+
+    function openModalTugas() {
+      const html = `
+        <div class="form-group"><label>Pilih Kelas</label><select name="kelas_id" class="form-control" required><option value="">Pilih Kelas</option>${window.myClasses}</select></div>
+        <div class="form-group"><label>Judul Tugas</label><input type="text" name="judul" class="form-control" required></div>
+        <div class="form-group"><label>Batas Waktu (Deadline)</label><input type="datetime-local" name="deadline" class="form-control" required></div>
+      `;
+      openModal('Buat Tugas Baru', 'tugas', 'POST', html);
+    }
+
+    function openModalKumpulTugas(tugasId, judul) {
+      const html = `
+        <input type="hidden" name="tugas_id" value="${tugasId}">
+        <p style="margin-bottom:16px;">Tugas: <strong>${judul}</strong></p>
+        <div class="form-group"><label>File Jawaban (PDF/DOC)</label><input type="file" name="tugas_file" class="form-control" accept=".pdf,.doc,.docx" required></div>
+        <div class="form-group"><label>Catatan Opsional</label><textarea name="catatan" class="form-control" rows="3"></textarea></div>
+      `;
+      openModal('Kumpul Tugas', 'upload_tugas', 'POST', html);
+    }
+
+    // 6. PENGUMUMAN
+    async function renderPengumuman() {
+      const res = await fetchAPI('pengumuman');
+      let rows = res.pengumuman.length ? res.pengumuman.map(p => `
+        <tr><td><b>${p.judul}</b><br><small>${p.isi}</small></td><td><span class="badge badge-blue">${p.target}</span></td><td>${p.created_at}</td>
+        ${['admin','dosen'].includes(currentUser.role) ? `<td><button class="btn btn-sm btn-danger" onclick="confirmDelete('pengumuman', ${p.id})"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>
+      `).join('') : '<tr><td colspan="4" style="text-align:center">Data kosong</td></tr>';
+
+      let btnAdd = ['admin','dosen'].includes(currentUser.role) ? `<button class="btn btn-sm btn-primary" onclick="openModalPengumuman()"><i class="fa-solid fa-plus"></i> Buat Pengumuman</button>` : '';
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <div class="card-header"><h2>Informasi & Pengumuman</h2> ${btnAdd}</div>
+          <div class="table-responsive"><table class="modern-table"><thead><tr><th>Pengumuman</th><th>Target</th><th>Tanggal</th>${['admin','dosen'].includes(currentUser.role) ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    function openModalPengumuman() {
+      const html = `
+        <div class="form-group"><label>Judul</label><input type="text" name="judul" class="form-control" required></div>
+        <div class="form-group"><label>Isi Pengumuman</label><textarea name="isi" class="form-control" rows="4" required></textarea></div>
+        <div class="form-group"><label>Target Audience</label><select name="target" class="form-control"><option value="semua">Semua</option><option value="mahasiswa">Mahasiswa Saja</option><option value="dosen">Dosen Saja</option></select></div>
+      `;
+      openModal('Buat Pengumuman', 'pengumuman', 'POST', html);
+    }
+
+    // 7. NILAI
+    async function renderNilai() {
+      const res = await fetchAPI(currentUser.role === 'mahasiswa' ? 'ipk' : 'nilai');
+      
+      let html = '';
+      if (currentUser.role === 'mahasiswa') {
+        let rows = res.detail.map(n => `<tr><td>${n.semester}</td><td><b>${n.mata_kuliah}</b></td><td>${n.sks}</td><td>${n.nilai_akhir}</td><td><span class="badge ${n.huruf.includes('A')?'badge-green':'badge-blue'}">${n.huruf}</span></td></tr>`).join('');
+        html = `
+          <div class="card">
+            <div class="card-header"><h2>Kartu Hasil Studi (KHS)</h2></div>
+            <div class="table-responsive"><table class="modern-table"><thead><tr><th>Smt</th><th>Mata Kuliah</th><th>SKS</th><th>Nilai</th><th>Huruf</th></tr></thead><tbody>${rows}</tbody></table></div>
+          </div>
+        `;
+      } else {
+        window.mhsOptions = res.mahasiswa.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+        window.klsOptions2 = res.kelas.map(k => `<option value="${k.id}">${k.label}</option>`).join('');
+
+        let rows = res.nilai.map(n => `<tr><td><b>${n.mahasiswa}</b><br><small>${n.nim}</small></td><td>${n.mata_kuliah} - ${n.kelas}</td><td>${n.nilai_akhir}</td><td><span class="badge ${n.huruf.includes('A')?'badge-green':'badge-blue'}">${n.huruf}</span></td></tr>`).join('');
+        let btnAdd = currentUser.role === 'dosen' ? `<button class="btn btn-sm btn-primary" onclick="openModalNilai()"><i class="fa-solid fa-plus"></i> Input Nilai Baru</button>` : '';
+        html = `
+          <div class="card">
+            <div class="card-header"><h2>Rekap Nilai Mahasiswa</h2> ${btnAdd}</div>
+            <div class="table-responsive"><table class="modern-table"><thead><tr><th>Mahasiswa</th><th>Mata Kuliah / Kelas</th><th>Nilai Angka</th><th>Huruf</th></tr></thead><tbody>${rows}</tbody></table></div>
+          </div>
+        `;
+      }
+      document.getElementById('pageContent').innerHTML = html;
+    }
+
+    function openModalNilai() {
+      const html = `
+        <div class="form-group"><label>Pilih Kelas</label><select name="kelas_id" class="form-control" required><option value="">Pilih Kelas</option>${window.klsOptions2}</select></div>
+        <div class="form-group"><label>Pilih Mahasiswa</label><select name="mahasiswa_id" class="form-control" required><option value="">Pilih Mahasiswa</option>${window.mhsOptions}</select></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group"><label>Nilai Absen</label><input type="number" name="nilai_absen" class="form-control" min="0" max="100" required></div>
+          <div class="form-group"><label>Nilai Tugas</label><input type="number" name="nilai_tugas" class="form-control" min="0" max="100" required></div>
+          <div class="form-group"><label>Nilai UTS</label><input type="number" name="nilai_uts" class="form-control" min="0" max="100" required></div>
+          <div class="form-group"><label>Nilai UAS</label><input type="number" name="nilai_uas" class="form-control" min="0" max="100" required></div>
+        </div>
+      `;
+      openModal('Input Nilai Mahasiswa', 'nilai', 'POST', html);
+    }
+
+    // 8. PROFIL
+    async function renderProfil() {
+      const res = await fetchAPI('profil');
+      const p = res.profil;
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <div class="card-header"><h2>Biodata Pengguna</h2></div>
+          <div class="card-body">
+            <div style="display:grid; grid-template-columns: 150px 1fr; gap:16px; font-size:14px; margin-bottom:24px;">
+              <div class="text-muted">ID System</div><div><b>${p.nim || p.nidn || currentUser.username}</b></div>
+              <div class="text-muted">Nama Lengkap</div><div><b>${p.nama}</b></div>
+              ${p.prodi ? `<div class="text-muted">Program Studi</div><div><b>${p.prodi}</b></div>` : ''}
+              <div class="text-muted">Email</div><div>${p.email || '-'}</div>
+              <div class="text-muted">No Handphone</div><div>${p.no_hp || '-'}</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModalProfil('${p.nama}', '${p.email||''}', '${p.no_hp||''}')"><i class="fa-solid fa-pen"></i> Update Biodata</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openModalProfil(nama, email, no_hp) {
+      const html = `
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" name="nama" class="form-control" value="${nama}" required></div>
+        <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" value="${email}"></div>
+        <div class="form-group"><label>Nomor HP</label><input type="text" name="no_hp" class="form-control" value="${no_hp}"></div>
+      `;
+      openModal('Update Biodata Diri', 'profil', 'POST', html);
+    }
+  </script>
+</body>
+</html>
